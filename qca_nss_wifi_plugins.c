@@ -15,6 +15,9 @@
 #include <ppe_drv_public.h>
 #include <ppe_vp_public.h>
 #include <ppe_drv_iface.h>
+#if IS_ENABLED(CONFIG_PTP_1588_CLOCK)
+#include <nss_dp_ptp.h>
+#endif
 #include "qca_nss_wifi_plugins.h"
 
 /*
@@ -333,6 +336,44 @@ static void qca_nss_wifi_plugin_get_ds_node_freq(int node_id, struct ppe_ds_wlan
 	ppe_ds_get_wlan_node_freq(node_id, freq);
 }
 
+#if IS_ENABLED(CONFIG_PTP_1588_CLOCK)
+/*
+ * qca_nss_wifi_plugin_pps_in_register_cb
+ *	Register the NSS PTP PPS_IN interrupt callback.
+ */
+static void qca_nss_wifi_plugin_pps_in_register_cb(void *app_data, pps_cb_t cb)
+{
+	nss_dp_ptp_pps_in_register_cb(app_data, cb);
+}
+
+/*
+ * qca_nss_wifi_plugin_pps_in_unregister_cb
+ *	Unregister the NSS PTP PPS_IN interrupt callback.
+ */
+static void qca_nss_wifi_plugin_pps_in_unregister_cb(void)
+{
+	nss_dp_ptp_pps_in_unregister_cb();
+}
+
+/*
+ * qca_nss_wifi_plugin_pps_out_register_cb
+ *	Register the NSS PTP PPS_OUT interrupt callback.
+ */
+static void qca_nss_wifi_plugin_pps_out_register_cb(void *app_data, pps_cb_t cb)
+{
+	nss_dp_ptp_pps_out_register_cb(app_data, cb);
+}
+
+/*
+ * qca_nss_wifi_plugin_pps_out_unregister_cb
+ *	Unregister the NSS PTP PPS_OUT interrupt callback.
+ */
+static void qca_nss_wifi_plugin_pps_out_unregister_cb(void)
+{
+	nss_dp_ptp_pps_out_unregister_cb();
+}
+#endif
+
 /*
  * qca_nss_wifi_plugin_ds_fw_recovery_notifier
  *	FW recovery notifier for the PPE-DS node
@@ -367,6 +408,12 @@ struct nss_plugins_ops plugins_ops = {
 	.get_rxfill_ring_info = qca_nss_wifi_plugin_ds_wlan_get_rxfill_ring_info,
 	.get_ds_node_freq = qca_nss_wifi_plugin_get_ds_node_freq,
 	.ds_fw_recovery_notifier = qca_nss_wifi_plugin_ds_fw_recovery_notifier,
+#if IS_ENABLED(CONFIG_PTP_1588_CLOCK)
+	.pps_in_register_cb = qca_nss_wifi_plugin_pps_in_register_cb,
+	.pps_in_unregister_cb = qca_nss_wifi_plugin_pps_in_unregister_cb,
+	.pps_out_register_cb = qca_nss_wifi_plugin_pps_out_register_cb,
+	.pps_out_unregister_cb = qca_nss_wifi_plugin_pps_out_unregister_cb,
+#endif
 };
 
 /*
