@@ -334,6 +334,21 @@ static void qca_nss_wifi_plugin_get_ds_node_freq(int node_id, struct ppe_ds_wlan
 }
 
 /*
+ * qca_nss_wifi_plugin_ds_fw_recovery_notifier
+ *	FW recovery notifier for the PPE-DS node
+ */
+static bool qca_nss_wifi_plugin_ds_fw_recovery_notifier(int ppeds_node_id)
+{
+	struct ppe_ds *ppeds_node = qca_nss_wifi_plugin_get_ds_node(ppeds_node_id);
+	if (!ppeds_node) {
+		pr_err("%s: Failed to get ppeds_node for node_id %d\n", __func__, ppeds_node_id);
+		return false;
+	}
+
+	return ppe_ds_wlan_fw_recovery_notifier(ppeds_node);
+}
+
+/*
  * qca_nss_wifi_plugins_ops
  */
 struct nss_plugins_ops plugins_ops = {
@@ -351,6 +366,7 @@ struct nss_plugins_ops plugins_ops = {
 	.get_vp_num = qca_nss_wifi_plugin_get_vp_num,
 	.get_rxfill_ring_info = qca_nss_wifi_plugin_ds_wlan_get_rxfill_ring_info,
 	.get_ds_node_freq = qca_nss_wifi_plugin_get_ds_node_freq,
+	.ds_fw_recovery_notifier = qca_nss_wifi_plugin_ds_fw_recovery_notifier,
 };
 
 /*
